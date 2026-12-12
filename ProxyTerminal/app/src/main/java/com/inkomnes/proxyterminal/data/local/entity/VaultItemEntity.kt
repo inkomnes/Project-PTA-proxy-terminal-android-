@@ -5,11 +5,11 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "vault_items")
 data class VaultItemEntity(
-    @PrimaryKey(autoGenerate = true) val idItem: Long = 0,
-    val tipe: String,           // "CREDENTIAL" atau "NOTE"
+    @PrimaryKey(autoGenerate = true)
+    val idVault: Long = 0L,
+    val tipe: String, // "CREDENTIAL" atau "NOTE"
     val judulLayanan: String,
     val usernameEmail: String = "",
-    val passwordValue: String = "",
-    val isiCatatan: String = "",
+    val passwordOrContent: String,
     val updatedAt: Long = System.currentTimeMillis()
 )

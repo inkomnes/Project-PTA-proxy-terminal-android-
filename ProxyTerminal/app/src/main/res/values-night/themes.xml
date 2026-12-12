@@ -1,7 +1,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.ProxyTerminal" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <style name="Theme.ProxyTerminal" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent_electric_orange</item>
+        <item name="colorOnPrimary">@color/bg_matte_asphalt</item>
+        <item name="colorSecondary">@color/accent_cyber_lime</item>
+        <item name="colorOnSecondary">@color/bg_matte_asphalt</item>
+
+        <item name="android:windowBackground">@color/bg_matte_asphalt</item>
+        <item name="colorSurface">@color/surface_dark_crt</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+
+        <item name="android:statusBarColor">@color/bg_matte_asphalt</item>
+        <item name="android:navigationBarColor">@color/surface_dark_crt</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
