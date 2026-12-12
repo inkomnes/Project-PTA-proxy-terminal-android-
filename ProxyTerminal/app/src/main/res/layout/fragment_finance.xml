@@ -11,7 +11,9 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- 1. FORM INPUT TRANSAKSI BARU -->
+        <!-- ========================================== -->
+        <!-- 1. FORM INPUT TRANSAKSI BARU               -->
+        <!-- ========================================== -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,7 +29,6 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- Pilihan Jenis: OUT (Pengeluaran) vs IN (Pemasukan) -->
             <RadioGroup
                 android:id="@+id/rgJenisTransaksi"
                 android:layout_width="match_parent"
@@ -59,7 +60,6 @@
                     android:textStyle="bold" />
             </RadioGroup>
 
-            <!-- Pilihan Sumber Dana: CASH vs EWALLET -->
             <RadioGroup
                 android:id="@+id/rgSumberDana"
                 android:layout_width="match_parent"
@@ -151,7 +151,9 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- 2. GRAFIK ANALITIK PENGELUARAN -->
+        <!-- ========================================== -->
+        <!-- 2. GRAFIK ANALITIK PENGELUARAN             -->
+        <!-- ========================================== -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -175,21 +177,167 @@
                 android:layout_height="200dp" />
         </LinearLayout>
 
-        <!-- 3. RIWAYAT MUTASI TRANSAKSI -->
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- ========================================== -->
+        <!-- 3. RIWAYAT MUTASI TRANSAKSI                 -->
+        <!-- ========================================== -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="8dp"
-            android:text="// TRANSACTION LOGS"
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="// TRANSACTION LOGS"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnExportCsv"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_zzz_card"
+                android:paddingHorizontal="10dp"
+                android:text="EXPORT CSV"
+                android:textColor="@color/accent_cyber_lime"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvTransaksi"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <!-- ========================================== -->
+        <!-- 4. DEBT & RECEIVABLE TRACKER (HUTANG)      -->
+        <!-- ========================================== -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="8dp"
+            android:text="// DEBT &amp; RECEIVABLE TRACKER"
+            android:textColor="@color/accent_cyber_lime"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_zzz_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <RadioGroup
+                android:id="@+id/rgTipeHutang"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbHutang"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:buttonTint="@color/status_signal_red"
+                    android:checked="true"
+                    android:text="HUTANG (SAYA PINJAM)"
+                    android:textColor="@color/status_signal_red"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <RadioButton
+                    android:id="@+id/rbPiutang"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:buttonTint="@color/accent_cyber_lime"
+                    android:text="PIUTANG (DIPINJAM)"
+                    android:textColor="@color/accent_cyber_lime"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etHutangNama"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_zzz_input"
+                    android:hint="Nama Orang"
+                    android:inputType="textPersonName"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/etHutangNominal"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_zzz_input"
+                    android:hint="Nominal (Rp)"
+                    android:inputType="number"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnPilihTempoHutang"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_zzz_input"
+                    android:text="TEMPO: +7 HARI"
+                    android:textColor="@color/badge_cash_gold"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnSimpanHutang"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_zzz_button_primary"
+                    android:text="+ CATAT HUTANG"
+                    android:textColor="@color/bg_matte_asphalt"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHutang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:nestedScrollingEnabled="false" />
 
     </LinearLayout>

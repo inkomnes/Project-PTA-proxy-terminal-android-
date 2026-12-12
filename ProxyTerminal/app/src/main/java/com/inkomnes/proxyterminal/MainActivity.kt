@@ -19,6 +19,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: ProxyViewModel by viewModels()
 
+    private var backgroundTimestamp: Long = 0L
+    private val autoLockTimeoutMillis = 30_000L // 30 detik
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -30,6 +33,8 @@ class MainActivity : AppCompatActivity() {
 
         setupNavigation()
         setupLockButton()
+
+
     }
 
     private fun setupNavigation() {
@@ -81,6 +86,27 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, AuthActivity::class.java)
             startActivity(intent)
             finish()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        backgroundTimestamp = System.currentTimeMillis()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (backgroundTimestamp > 0L) {
+            val elapsed = System.currentTimeMillis() - backgroundTimestamp
+            if (elapsed >= autoLockTimeoutMillis) {
+                viewModel.setAppUnlocked(false)
+                val intent = Intent(this, AuthActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+                startActivity(intent)
+                finish()
+            }
+            backgroundTimestamp = 0L
         }
     }
 }
