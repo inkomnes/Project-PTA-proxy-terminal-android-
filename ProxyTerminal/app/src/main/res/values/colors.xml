@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base Backgrounds (ZZZ Retro-Tech Dark) -->
+    <color name="bg_matte_asphalt">#111215</color>
+    <color name="surface_dark_crt">#1C1E24</color>
+    <color name="surface_elevated">#252830</color>
+    <color name="border_metallic">#2E323D</color>
+
+    <!-- Brand & Accents -->
+    <color name="accent_electric_orange">#FF6B00</color>
+    <color name="accent_cyber_lime">#C6FF00</color>
+
+    <!-- Status Indicators -->
+    <color name="status_neon_mint">#00E676</color>
+    <color name="status_signal_red">#FF3D57</color>
+
+    <!-- Wallet Badges -->
+    <color name="badge_ewallet_cyan">#00E5FF</color>
+    <color name="badge_cash_gold">#FFC400</color>
+
+    <!-- Typography Colors -->
+    <color name="text_primary">#F4F5F7</color>
+    <color name="text_secondary">#9CA3AF</color>
+    <color name="text_muted">#6B7280</color>
+</resources>
