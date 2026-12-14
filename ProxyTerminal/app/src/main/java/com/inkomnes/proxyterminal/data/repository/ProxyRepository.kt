@@ -36,14 +36,38 @@ class ProxyRepository(private val db: AppDatabase) {
     /**
      * Menyimpan transaksi baru sekaligus memperbarui saldo CASH atau EWALLET secara otomatis.
      */
+    /**
+     * Menyimpan transaksi baru (IN, OUT, atau TRANSFER) sekaligus memperbarui saldo CASH / EWALLET secara atomic.
+     */
     suspend fun tambahTransaksi(transaksi: TransaksiEntity) {
         db.withTransaction {
             financeDao.insertTransaksi(transaksi)
-            val delta = if (transaksi.jenis == "IN") transaksi.nominal else -transaksi.nominal
-            if (transaksi.sumberDana == "CASH") {
-                userDao.updateSaldoCash(delta)
-            } else {
-                userDao.updateSaldoEwallet(delta)
+            when (transaksi.jenis) {
+                "IN" -> {
+                    if (transaksi.sumberDana == "CASH") {
+                        userDao.updateSaldoCash(transaksi.nominal)
+                    } else {
+                        userDao.updateSaldoEwallet(transaksi.nominal)
+                    }
+                }
+                "OUT" -> {
+                    if (transaksi.sumberDana == "CASH") {
+                        userDao.updateSaldoCash(-transaksi.nominal)
+                    } else {
+                        userDao.updateSaldoEwallet(-transaksi.nominal)
+                    }
+                }
+                "TRANSFER" -> {
+                    if (transaksi.sumberDana == "EWALLET_TO_CASH") {
+                        // Tarik Tunai: E-Wallet berkurang, Cash bertambah
+                        userDao.updateSaldoEwallet(-transaksi.nominal)
+                        userDao.updateSaldoCash(transaksi.nominal)
+                    } else {
+                        // Setor Tunai / Top Up: Cash berkurang, E-Wallet bertambah
+                        userDao.updateSaldoCash(-transaksi.nominal)
+                        userDao.updateSaldoEwallet(transaksi.nominal)
+                    }
+                }
             }
         }
     }
@@ -54,15 +78,35 @@ class ProxyRepository(private val db: AppDatabase) {
     suspend fun hapusTransaksi(transaksi: TransaksiEntity) {
         db.withTransaction {
             financeDao.deleteTransaksi(transaksi)
-            val revertDelta = if (transaksi.jenis == "IN") -transaksi.nominal else transaksi.nominal
-            if (transaksi.sumberDana == "CASH") {
-                userDao.updateSaldoCash(revertDelta)
-            } else {
-                userDao.updateSaldoEwallet(revertDelta)
+            when (transaksi.jenis) {
+                "IN" -> {
+                    if (transaksi.sumberDana == "CASH") {
+                        userDao.updateSaldoCash(-transaksi.nominal)
+                    } else {
+                        userDao.updateSaldoEwallet(-transaksi.nominal)
+                    }
+                }
+                "OUT" -> {
+                    if (transaksi.sumberDana == "CASH") {
+                        userDao.updateSaldoCash(transaksi.nominal)
+                    } else {
+                        userDao.updateSaldoEwallet(transaksi.nominal)
+                    }
+                }
+                "TRANSFER" -> {
+                    if (transaksi.sumberDana == "EWALLET_TO_CASH") {
+                        // Rollback Tarik Tunai: E-Wallet kembali, Cash berkurang
+                        userDao.updateSaldoEwallet(transaksi.nominal)
+                        userDao.updateSaldoCash(-transaksi.nominal)
+                    } else {
+                        // Rollback Setor Tunai: Cash kembali, E-Wallet berkurang
+                        userDao.updateSaldoCash(transaksi.nominal)
+                        userDao.updateSaldoEwallet(-transaksi.nominal)
+                    }
+                }
             }
         }
     }
-
     suspend fun updateDetailTransaksi(transaksi: TransaksiEntity) {
         financeDao.updateTransaksi(transaksi)
     }

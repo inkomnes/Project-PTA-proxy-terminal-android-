@@ -43,7 +43,7 @@
                     android:layout_weight="1"
                     android:buttonTint="@color/status_signal_red"
                     android:checked="true"
-                    android:text="PENGELUARAN (OUT)"
+                    android:text="OUT"
                     android:textColor="@color/status_signal_red"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -54,8 +54,19 @@
                     android:layout_height="38dp"
                     android:layout_weight="1"
                     android:buttonTint="@color/status_neon_mint"
-                    android:text="PEMASUKAN (IN)"
+                    android:text="IN"
                     android:textColor="@color/status_neon_mint"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <RadioButton
+                    android:id="@+id/rbTransfer"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1.2"
+                    android:buttonTint="@color/badge_ewallet_cyan"
+                    android:text="TRANSFER"
+                    android:textColor="@color/badge_ewallet_cyan"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </RadioGroup>

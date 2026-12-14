@@ -12,6 +12,15 @@
         android:padding="16dp">
 
         <!-- ========================================== -->
+        <!-- 0. ZZZ RETRO CASSETTE TAPE DECK            -->
+        <!-- ========================================== -->
+        <com.inkomnes.proxyterminal.ui.views.CassetteTapeView
+            android:id="@+id/cassetteTapeView"
+            android:layout_width="match_parent"
+            android:layout_height="145dp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ========================================== -->
         <!-- 1. KARTU UTAMA: TOTAL LIQUID ASSETS (ZZZ)  -->
         <!-- ========================================== -->
         <LinearLayout

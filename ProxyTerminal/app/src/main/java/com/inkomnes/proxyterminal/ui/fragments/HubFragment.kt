@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -23,6 +24,8 @@ class HubFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: ProxyViewModel by activityViewModels()
 
+    private var isTapePlaying = true
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -34,8 +37,30 @@ class HubFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Animasi masuk halus saat halaman Hub ditampilkan
+        binding.root.alpha = 0f
+        binding.root.animate()
+            .alpha(1f)
+            .setDuration(280L)
+            .start()
+
+        setupCassetteInteraction()
         observeDashboardData()
         setupQuickButtons()
+    }
+
+    private fun setupCassetteInteraction() {
+        binding.cassetteTapeView.setOnClickListener {
+            isTapePlaying = !isTapePlaying
+            if (isTapePlaying) {
+                binding.cassetteTapeView.startSpinning()
+                Toast.makeText(requireContext(), "▶ TAPE DECK: PLAYING", Toast.LENGTH_SHORT).show()
+            } else {
+                binding.cassetteTapeView.stopSpinning()
+                Toast.makeText(requireContext(), "❚❚ TAPE DECK: PAUSED", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun observeDashboardData() {
@@ -105,7 +130,8 @@ class HubFragment : Fragment() {
     }
 
     private fun formatRupiah(amount: Long): String {
-        val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+        val localeId = Locale.Builder().setLanguage("id").setRegion("ID").build()
+        val formatter = NumberFormat.getCurrencyInstance(localeId)
         formatter.maximumFractionDigits = 0
         return formatter.format(amount)
     }

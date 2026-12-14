@@ -36,24 +36,44 @@ class TransaksiAdapter(
         val sdf = SimpleDateFormat("dd MMM yyyy • HH:mm", localeId)
         holder.binding.tvItemTanggal.text = sdf.format(Date(item.tanggal))
 
-        if (item.sumberDana == "CASH") {
-            holder.binding.tvItemWalletBadge.text = "CASH"
-            holder.binding.tvItemWalletBadge.setBackgroundColor(ContextCompat.getColor(context, R.color.badge_cash_gold))
-        } else {
-            holder.binding.tvItemWalletBadge.text = "E-WALLET"
-            holder.binding.tvItemWalletBadge.setBackgroundColor(ContextCompat.getColor(context, R.color.badge_ewallet_cyan))
-        }
-
         val formatter = NumberFormat.getCurrencyInstance(localeId)
         formatter.maximumFractionDigits = 0
         val formattedNominal = formatter.format(item.nominal)
 
-        if (item.jenis == "IN") {
-            holder.binding.tvItemNominal.text = "+ $formattedNominal"
-            holder.binding.tvItemNominal.setTextColor(ContextCompat.getColor(context, R.color.status_neon_mint))
-        } else {
-            holder.binding.tvItemNominal.text = "- $formattedNominal"
-            holder.binding.tvItemNominal.setTextColor(ContextCompat.getColor(context, R.color.status_signal_red))
+        when (item.jenis) {
+            "IN" -> {
+                holder.binding.tvItemNominal.text = "+ $formattedNominal"
+                holder.binding.tvItemNominal.setTextColor(ContextCompat.getColor(context, R.color.status_neon_mint))
+                if (item.sumberDana == "CASH") {
+                    holder.binding.tvItemWalletBadge.text = "CASH"
+                    holder.binding.tvItemWalletBadge.setBackgroundColor(ContextCompat.getColor(context, R.color.badge_cash_gold))
+                } else {
+                    holder.binding.tvItemWalletBadge.text = "E-WALLET"
+                    holder.binding.tvItemWalletBadge.setBackgroundColor(ContextCompat.getColor(context, R.color.badge_ewallet_cyan))
+                }
+            }
+            "OUT" -> {
+                holder.binding.tvItemNominal.text = "- $formattedNominal"
+                holder.binding.tvItemNominal.setTextColor(ContextCompat.getColor(context, R.color.status_signal_red))
+                if (item.sumberDana == "CASH") {
+                    holder.binding.tvItemWalletBadge.text = "CASH"
+                    holder.binding.tvItemWalletBadge.setBackgroundColor(ContextCompat.getColor(context, R.color.badge_cash_gold))
+                } else {
+                    holder.binding.tvItemWalletBadge.text = "E-WALLET"
+                    holder.binding.tvItemWalletBadge.setBackgroundColor(ContextCompat.getColor(context, R.color.badge_ewallet_cyan))
+                }
+            }
+            "TRANSFER" -> {
+                holder.binding.tvItemNominal.text = "⇄ $formattedNominal"
+                holder.binding.tvItemNominal.setTextColor(ContextCompat.getColor(context, R.color.badge_ewallet_cyan))
+                if (item.sumberDana == "EWALLET_TO_CASH") {
+                    holder.binding.tvItemWalletBadge.text = "E-WALLET → CASH"
+                    holder.binding.tvItemWalletBadge.setBackgroundColor(ContextCompat.getColor(context, R.color.badge_cash_gold))
+                } else {
+                    holder.binding.tvItemWalletBadge.text = "CASH → E-WALLET"
+                    holder.binding.tvItemWalletBadge.setBackgroundColor(ContextCompat.getColor(context, R.color.badge_ewallet_cyan))
+                }
+            }
         }
 
         holder.binding.tvItemHapus.setOnClickListener {

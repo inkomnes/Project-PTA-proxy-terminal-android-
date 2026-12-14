@@ -7,6 +7,7 @@ import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -23,6 +24,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: ProxyViewModel by viewModels()
     private val autoLockTimeoutMillis = 30_000L // 30 detik
+    private var currentNavId: Int = R.id.nav_hub
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,7 +39,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         if (savedInstanceState == null) {
-            loadFragment(HubFragment(), "// COMMAND HUB", isVault = false)
+            currentNavId = R.id.nav_hub
+            loadFragment(HubFragment(), "// COMMAND HUB", isVault = false, animate = false)
         }
 
         setupNavigation()
@@ -48,7 +51,6 @@ class MainActivity : AppCompatActivity() {
     private fun setupAppLifecycleObserver() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
-                // Aplikasi benar-benar masuk ke background (Home / pindah aplikasi / layar mati)
                 getSharedPreferences("proxy_session_prefs", Context.MODE_PRIVATE)
                     .edit()
                     .putLong("last_background_time", System.currentTimeMillis())
@@ -56,7 +58,6 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onStart(owner: LifecycleOwner) {
-                // Aplikasi kembali ke foreground
                 if (isSessionExpired()) {
                     redirectToAuth()
                 } else {
@@ -92,6 +93,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
+            if (item.itemId == currentNavId) return@setOnItemSelectedListener true
+            currentNavId = item.itemId
+
             when (item.itemId) {
                 R.id.nav_hub -> {
                     loadFragment(HubFragment(), "// COMMAND HUB", isVault = false)
@@ -114,8 +118,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadFragment(fragment: Fragment, headerTitle: String, isVault: Boolean) {
+    private fun loadFragment(
+        fragment: Fragment,
+        headerTitle: String,
+        isVault: Boolean,
+        animate: Boolean = true
+    ) {
+        // Animasi perubahan teks header
+        binding.tvHeaderScreenTitle.alpha = 0.2f
         binding.tvHeaderScreenTitle.text = headerTitle
+        binding.tvHeaderScreenTitle.animate()
+            .alpha(1f)
+            .setDuration(220L)
+            .start()
 
         if (isVault) {
             window.setFlags(
@@ -127,8 +142,11 @@ class MainActivity : AppCompatActivity() {
             viewModel.setVaultUnlocked(false)
         }
 
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
+        val transaction = supportFragmentManager.beginTransaction()
+        if (animate) {
+            transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+        }
+        transaction.replace(R.id.fragmentContainer, fragment)
             .commit()
     }
 

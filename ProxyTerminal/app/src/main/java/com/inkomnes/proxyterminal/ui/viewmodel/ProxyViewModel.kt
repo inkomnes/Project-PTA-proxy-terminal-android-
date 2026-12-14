@@ -118,6 +118,34 @@ class ProxyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun catatTransferSaldo(
+        nominal: Long,
+        tarikTunaiKeCash: Boolean,
+        catatan: String,
+        tanggal: Long = System.currentTimeMillis()
+    ) {
+        if (nominal <= 0L) return
+        val arahTransfer = if (tarikTunaiKeCash) "EWALLET_TO_CASH" else "CASH_TO_EWALLET"
+        val kategoriTransfer = if (tarikTunaiKeCash) "Tarik Tunai" else "Setor / Top Up"
+        val catatanFinal = catatan.ifBlank {
+            if (tarikTunaiKeCash) "E-Wallet → Cash" else "Cash → E-Wallet"
+        }
+
+        viewModelScope.launch {
+            repository.tambahTransaksi(
+                TransaksiEntity(
+                    jenis = "TRANSFER",
+                    sumberDana = arahTransfer,
+                    nominal = nominal,
+                    kategori = kategoriTransfer,
+                    catatan = catatanFinal,
+                    tanggal = tanggal,
+                    isAutoCaptured = false
+                )
+            )
+        }
+    }
+
     fun editTransaksi(transaksi: TransaksiEntity) {
         viewModelScope.launch {
             repository.updateDetailTransaksi(transaksi)

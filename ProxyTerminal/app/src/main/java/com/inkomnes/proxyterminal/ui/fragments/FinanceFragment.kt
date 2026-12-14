@@ -115,6 +115,26 @@ class FinanceFragment : Fragment() {
 
     private fun setupListeners() {
         // 1. Simpan Transaksi Cash / E-Wallet
+// 0. Toggle Mode Form: OUT / IN vs TRANSFER
+        binding.rgJenisTransaksi.setOnCheckedChangeListener { _, checkedId ->
+            if (checkedId == R.id.rbTransfer) {
+                binding.rbCash.text = "E-WALLET → CASH (TARIK)"
+                binding.rbEwallet.text = "CASH → E-WALLET (SETOR)"
+                binding.etKategori.setText("Transfer Saldo")
+                binding.etKategori.isEnabled = false
+                binding.btnSimpanTransaksi.text = "EXECUTE BALANCE TRANSFER"
+            } else {
+                binding.rbCash.text = "DOMPET CASH"
+                binding.rbEwallet.text = "E-WALLET / BANK"
+                if (binding.etKategori.text.toString() == "Transfer Saldo") {
+                    binding.etKategori.text.clear()
+                }
+                binding.etKategori.isEnabled = true
+                binding.btnSimpanTransaksi.text = "RECORD TRANSACTION"
+            }
+        }
+
+        // 1. Simpan Transaksi Cash / E-Wallet / Transfer
         binding.btnSimpanTransaksi.setOnClickListener {
             val nominalText = binding.etNominal.text.toString().trim()
             val nominal = nominalText.toLongOrNull() ?: 0L
@@ -124,25 +144,37 @@ class FinanceFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            val jenis = if (binding.rbIn.isChecked) "IN" else "OUT"
-            val sumberDana = if (binding.rbCash.isChecked) "CASH" else "EWALLET"
-            val kategori = binding.etKategori.text.toString().trim().ifBlank { "Umum" }
             val catatan = binding.etCatatan.text.toString().trim()
 
-            viewModel.catatTransaksi(
-                jenis = jenis,
-                sumberDana = sumberDana,
-                nominal = nominal,
-                kategori = kategori,
-                catatan = catatan
-            )
+            if (binding.rbTransfer.isChecked) {
+                val tarikTunaiKeCash = binding.rbCash.isChecked
+                viewModel.catatTransferSaldo(
+                    nominal = nominal,
+                    tarikTunaiKeCash = tarikTunaiKeCash,
+                    catatan = catatan
+                )
+                Toast.makeText(requireContext(), "Transfer saldo berhasil dieksekusi!", Toast.LENGTH_SHORT).show()
+            } else {
+                val jenis = if (binding.rbIn.isChecked) "IN" else "OUT"
+                val sumberDana = if (binding.rbCash.isChecked) "CASH" else "EWALLET"
+                val kategori = binding.etKategori.text.toString().trim().ifBlank { "Umum" }
+
+                viewModel.catatTransaksi(
+                    jenis = jenis,
+                    sumberDana = sumberDana,
+                    nominal = nominal,
+                    kategori = kategori,
+                    catatan = catatan
+                )
+                Toast.makeText(requireContext(), "Transaksi tercatat!", Toast.LENGTH_SHORT).show()
+            }
 
             binding.etNominal.text.clear()
-            binding.etKategori.text.clear()
             binding.etCatatan.text.clear()
-            Toast.makeText(requireContext(), "Transaksi tercatat!", Toast.LENGTH_SHORT).show()
+            if (!binding.rbTransfer.isChecked) {
+                binding.etKategori.text.clear()
+            }
         }
-
         // 2. Pilih Tanggal Jatuh Tempo Hutang
         binding.btnPilihTempoHutang.setOnClickListener {
             DatePickerDialog(
